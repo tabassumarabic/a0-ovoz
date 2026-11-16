@@ -219,7 +219,7 @@ main{max-width:860px;margin:0 auto;padding:12px 16px 80px}
       clearInterval(taymer); taymer = setInterval(function(){ if (S.rec && !S.rec.pauza){ S.rec.sek += 0.25; var v = $("vq"); if (v) v.textContent = vaqtM(); } }, 250);
     };
     if (S.mik) return ishga(S.mik);
-    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+    navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } })
       .then(function(st){ S.mik = st; ishga(st); })
       .catch(function(){ toast("Mikrofonga ruxsat bering (manzil qatoridagi 🎤 belgisi)"); });
   }
@@ -253,7 +253,9 @@ main{max-width:860px;margin:0 auto;padding:12px 16px 80px}
       var dur = (oxir - bosh + 1) / buf.sampleRate;
       if (eng < 0.01 || dur < 0.2) throw new Error("jim");
       var off = new OfflineAudioContext(1, Math.ceil(dur * 16000), 16000), src = off.createBufferSource(), kesik = off.createBuffer(1, oxir - bosh + 1, buf.sampleRate);
-      kesik.copyToChannel(d.slice(bosh, oxir + 1), 0);
+      var bo2 = d.slice(bosh, oxir + 1), kuch = Math.min(0.9 / eng, 20);
+      for (k = 0; k < bo2.length; k++) bo2[k] *= kuch;
+      kesik.copyToChannel(bo2, 0);
       src.buffer = kesik; src.connect(off.destination); src.start();
       return off.startRendering();
     }).then(function(out){
