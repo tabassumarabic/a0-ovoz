@@ -38,7 +38,7 @@ main{max-width:860px;margin:0 auto;padding:12px 16px 80px}
 .kb .st.ok{color:var(--green)}
 .msh{margin:8px 0 2px;font-size:16px;color:var(--soft);text-align:right}
 .izoh{margin:6px 0;background:#3A2E12;color:#FFE3A3;border-radius:10px;padding:6px 10px;font-size:14px}
-.matn{font-size:28px;line-height:1.9;text-align:right;margin:6px 0 10px;word-spacing:4px}
+.matn{font-size:28px;line-height:1.9;white-space:pre-line;text-align:right;margin:6px 0 10px;word-spacing:4px}
 .suh{display:grid;gap:4px;margin:8px 0}
 .sq{display:flex;align-items:center;gap:8px;direction:rtl;padding:4px 8px;border-radius:10px;color:var(--soft);font-size:18px}
 .sq.men{background:var(--card2);color:var(--ink);font-size:26px;border:1px solid var(--brand)}
@@ -126,7 +126,7 @@ main{max-width:860px;margin:0 auto;padding:12px 16px 80px}
     $("ilova").innerHTML = '<div class="tepa"><div class="ich"><div class="logo"><img src="ikonka/favicon-64.png" alt=""><div>A0 ovoz yozish<small>At-Tabassum kitobi</small></div></div>' +
       '<div class="men">👤 <b style="color:var(--ink)">' + esc(S.kim) + '</b> · <a id="chiq">Chiqish</a></div></div>' +
       '<div class="hol"><div class="bar"><i id="bar"></i></div><div class="q"><span id="son"></span>' +
-      '<select id="dars" aria-label="Dars"><option value="hammasi">Hamma darslar</option>' + darslar.map(function(d){ return '<option value="' + d + '">' + d + '-dars</option>'; }).join("") + '</select>' +
+      '<select id="dars" aria-label="Dars"><option value="hammasi">Hamma darslar</option>' + darslar.map(function(d){ return '<option value="' + d + '">' + dnom(d) + '</option>'; }).join("") + '</select>' +
       '<button class="chip" data-kor="qolgan">Yozilmaganlar</button><button class="chip" data-kor="hammasi">Hammasi</button></div></div></div>' +
       '<main><div class="yordam"><b>Qanday yoziladi:</b> 🎙 Yozish → o\'qing → ⏹ To\'xtatish → ▶ eshitib ko\'ring → 💾 Saqlash. Kerak bo\'lsa ⏸ Pauza. ' +
       'Boshidagi va oxiridagi jimlik o\'zi kesiladi. Jim xonada, telefonni og\'izdan 20–30 sm uzoqda tuting. Kompyuterda: <b>Probel</b> — yozish/to\'xtatish, <b>Enter</b> — saqlash.</div>' +
@@ -138,6 +138,7 @@ main{max-width:860px;margin:0 auto;padding:12px 16px 80px}
     chiz();
     var el = document.querySelector('.k.joriy'); if (el) el.scrollIntoView({ block: "center" });
   }
+  function dnom(d){ return d >= 1000 ? ['','A0','A1','A2','B1'][Math.floor(d / 1000)] + ' · ' + (d % 1000) + '-dars imtihoni' : d + '-dars'; }
   function guruh(fayl){ var m = /^(A0-\d+-\d+)-\d+$/.exec(fayl); return m ? m[1] : null; }
   function chiz(){
     var n = S.meniki.filter(function(x){ return x.yozildi; }).length, j = S.meniki.length;
@@ -147,7 +148,7 @@ main{max-width:860px;margin:0 auto;padding:12px 16px 80px}
     var l = S.meniki.filter(function(x){ return (S.dars === "hammasi" || String(x.dars) === S.dars) && (S.korinish === "hammasi" || !x.yozildi || S.yangi[x.fayl] || x.fayl === S.joriy); });
     var html = "", oxirgiDars = null;
     l.forEach(function(x){
-      if (x.dars !== oxirgiDars){ html += '<div class="dbosh">' + x.dars + '-DARS</div>'; oxirgiDars = x.dars; }
+      if (x.dars !== oxirgiDars){ html += '<div class="dbosh">' + dnom(x.dars).toUpperCase() + '</div>'; oxirgiDars = x.dars; }
       html += karta(x);
     });
     $("ro").innerHTML = html || '<div class="bo">' + (S.korinish === "qolgan" ? "🎉 Bu yerda hammasi yozilgan! «Hammasi» tugmasini bosib ko'rishingiz mumkin." : "Qator yo'q.") + '</div>';
@@ -180,7 +181,7 @@ main{max-width:860px;margin:0 auto;padding:12px 16px 80px}
       t = '<button class="btn" data-a="yoz">🎙 Yozish</button>';
     }
     return '<div class="k' + (x.fayl === S.joriy ? " joriy" : "") + (x.yozildi && !y ? " tayyor" : "") + '" data-f="' + esc(x.fayl) + '">' +
-      '<div class="kb"><span class="f">' + esc(x.fayl) + '</span><span>' + x.bet + '-bet</span>' + st + '</div>' +
+      '<div class="kb"><span class="f">' + esc(x.fayl) + '</span>' + (x.bet ? '<span>' + x.bet + '-bet</span>' : '<span>🎧 Imtihon</span>') + st + '</div>' +
       '<div class="msh ar">' + esc(x.mashq) + '</div>' + (x.izoh ? '<div class="izoh">💡 ' + esc(x.izoh) + '</div>' : "") + asl +
       '<div class="tug">' + t + '</div></div>';
   }
